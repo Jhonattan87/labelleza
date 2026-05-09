@@ -1,0 +1,11 @@
+{
+  "projects": {
+    "default": "labelleza-d024e"
+  },
+  "targets": {},
+  "etags": {
+    "labelleza-d024e": {
+      "extensionInstances": {}
+    }
+  }
+}
