@@ -2,7 +2,7 @@ import { useState } from "react";
 import Layout from "../components/Layout";
 import Modal from "../components/Modal";
 import { useUsuarios } from "../hooks/useUsuarios";
-import { Usuario, Rol } from "../types";
+import { Rol } from "../types";
 import { Plus, Search, UserX, Shield } from "lucide-react";
 import toast from "react-hot-toast";
 

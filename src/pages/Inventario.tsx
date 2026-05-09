@@ -47,6 +47,7 @@ export default function Inventario() {
   const [stockMin, setStockMin]           = useState(0);
   const [stockMax, setStockMax]           = useState(0);
   const [filtroEstado, setFiltroEstado]   = useState<string>("todos");
+  const [guardando, setGuardando]         = useState(false);
 
   const categorias = [
     "Cabello", "Piel facial", "Cuerpo", "Uñas", "Maquillaje", "Fragancias",
@@ -66,20 +67,26 @@ export default function Inventario() {
       toast.error("Nombre, SKU y categoría son obligatorios");
       return;
     }
+    setGuardando(true);
     await agregarProducto(form);
+    setGuardando(false);
     setModalNuevo(false);
     setForm(productoInicial);
   };
 
   const handleEditar = async () => {
     if (!productoSel) return;
+    setGuardando(true);
     await actualizarProducto(productoSel.id, form);
+    setGuardando(false);
     setModalEditar(false);
   };
 
   const handleActualizarStock = async () => {
     if (!productoSel) return;
+    setGuardando(true);
     await actualizarStockMinimo(productoSel.id, stockMin, stockMax);
+    setGuardando(false);
     setModalStock(false);
   };
 
@@ -427,9 +434,10 @@ export default function Inventario() {
           </button>
           <button
             onClick={handleGuardar}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Guardar producto
+            {guardando ? "Guardando..." : "Guardar producto"}
           </button>
         </div>
       </Modal>
@@ -510,9 +518,10 @@ export default function Inventario() {
           </button>
           <button
             onClick={handleEditar}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Guardar cambios
+            {guardando ? "Guardando..." : "Guardar cambios"}
           </button>
         </div>
       </Modal>
@@ -565,9 +574,10 @@ export default function Inventario() {
           </button>
           <button
             onClick={handleActualizarStock}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Guardar alertas
+            {guardando ? "Guardando..." : "Guardar alertas"}
           </button>
         </div>
       </Modal>

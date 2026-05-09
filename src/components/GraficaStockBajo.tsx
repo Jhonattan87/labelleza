@@ -1,129 +1,134 @@
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  ReferenceLine,
-} from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Producto } from "../types";
 
 interface Props {
   alertas: Producto[];
 }
 
-const colorBarra: Record<string, string> = {
-  agotado: "#ef4444",
-  critico: "#f97316",
-  bajo:    "#eab308",
+const CONFIG: Record<string, { color: string; label: string; bg: string; texto: string }> = {
+  agotado: { color: "#ef4444", label: "Agotado",  bg: "bg-red-100",    texto: "text-red-700"    },
+  critico: { color: "#f97316", label: "Crítico",  bg: "bg-orange-100", texto: "text-orange-700" },
+  bajo:    { color: "#eab308", label: "Bajo",     bg: "bg-yellow-100", texto: "text-yellow-700" },
 };
 
-const labelEstado: Record<string, string> = {
-  agotado: "Agotado",
-  critico: "Crítico",
-  bajo:    "Bajo",
+const CustomTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null;
+  const { name, value, productos } = payload[0].payload;
+  const cfg = CONFIG[name];
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-lg text-xs max-w-[180px]">
+      <p className="font-semibold text-gray-700 mb-1">
+        {cfg.label} — {value} producto{value !== 1 ? "s" : ""}
+      </p>
+      {productos.map((p: string) => (
+        <p key={p} className="text-gray-500 truncate">• {p}</p>
+      ))}
+    </div>
+  );
+};
+
+const RADIAN = Math.PI / 180;
+const CustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+  if (percent < 0.07) return null;
+  const r = innerRadius + (outerRadius - innerRadius) * 0.55;
+  const x = cx + r * Math.cos(-midAngle * RADIAN);
+  const y = cy + r * Math.sin(-midAngle * RADIAN);
+  return (
+    <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central"
+      fontSize={13} fontWeight={700}>
+      {Math.round(percent * 100)}%
+    </text>
+  );
 };
 
 export default function GraficaStockBajo({ alertas }: Props) {
   if (alertas.length === 0) return null;
 
-  const datos = alertas.map((p) => ({
-    nombre: p.nombre.length > 18 ? p.nombre.substring(0, 18) + "…" : p.nombre,
-    nombreCompleto: p.nombre,
-    stockActual: p.stockActual,
-    stockMinimo: p.stockMinimo,
-    estado: p.estadoStock ?? "bajo",
-  }));
+  const grupos = ["agotado", "critico", "bajo"].reduce<
+    { name: string; value: number; color: string; productos: string[] }[]
+  >((acc, estado) => {
+    const grupo = alertas.filter((p) => p.estadoStock === estado);
+    if (grupo.length > 0) {
+      acc.push({
+        name: estado,
+        value: grupo.length,
+        color: CONFIG[estado].color,
+        productos: grupo.map((p) => p.nombre),
+      });
+    }
+    return acc;
+  }, []);
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-gray-700">Productos con stock bajo</h2>
-        <div className="flex items-center gap-3 text-xs text-gray-500">
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-yellow-400 inline-block" />
-            Bajo
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-orange-500 inline-block" />
-            Crítico
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block" />
-            Agotado
-          </span>
+      <div className="flex items-center justify-between mb-5">
+        <div>
+          <h2 className="font-semibold text-gray-800">Stock con alerta</h2>
+          <p className="text-xs text-gray-400 mt-0.5">{alertas.length} producto{alertas.length !== 1 ? "s" : ""} requieren atención</p>
+        </div>
+        <div className="flex gap-2">
+          {grupos.map(({ name, value }) => (
+            <span key={name}
+              className={`text-xs px-2.5 py-1 rounded-full font-semibold ${CONFIG[name].bg} ${CONFIG[name].texto}`}>
+              {value} {CONFIG[name].label}
+            </span>
+          ))}
         </div>
       </div>
 
-      <ResponsiveContainer width="100%" height={Math.max(datos.length * 44, 120)}>
-        <BarChart
-          data={datos}
-          layout="vertical"
-          margin={{ top: 0, right: 40, left: 8, bottom: 0 }}
-        >
-          <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
-          <YAxis
-            type="category"
-            dataKey="nombre"
-            width={140}
-            tick={{ fontSize: 12 }}
-          />
-          <Tooltip
-            formatter={(value: number, _name: string, props: any) => [
-              `${value} uds`,
-              props.payload.nombreCompleto,
-            ]}
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const d = payload[0].payload;
-              return (
-                <div className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs shadow-md">
-                  <p className="font-semibold text-gray-800 mb-1">{d.nombreCompleto}</p>
-                  <p className="text-gray-600">
-                    Stock actual:{" "}
-                    <span className="font-medium" style={{ color: colorBarra[d.estado] }}>
-                      {d.stockActual} uds
-                    </span>
-                  </p>
-                  <p className="text-gray-500">Stock mínimo: {d.stockMinimo} uds</p>
-                  <p className="mt-1">
-                    <span
-                      className="px-1.5 py-0.5 rounded-full font-medium"
-                      style={{
-                        backgroundColor: colorBarra[d.estado] + "20",
-                        color: colorBarra[d.estado],
-                      }}
-                    >
-                      {labelEstado[d.estado]}
-                    </span>
-                  </p>
-                </div>
-              );
-            }}
-          />
-          <Bar dataKey="stockActual" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            {datos.map((entry, index) => (
-              <Cell key={index} fill={colorBarra[entry.estado]} />
-            ))}
-          </Bar>
-          {datos.map((entry, index) =>
-            entry.stockMinimo > 0 ? (
-              <ReferenceLine
-                key={index}
-                x={entry.stockMinimo}
-                stroke="#94a3b8"
-                strokeDasharray="3 3"
-              />
-            ) : null
-          )}
-        </BarChart>
-      </ResponsiveContainer>
+      <div className="flex flex-col sm:flex-row items-center gap-6">
+        {/* Dona */}
+        <div className="w-52 h-52 flex-shrink-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={grupos}
+                cx="50%"
+                cy="50%"
+                innerRadius={58}
+                outerRadius={90}
+                paddingAngle={3}
+                dataKey="value"
+                labelLine={false}
+                label={CustomLabel}
+              >
+                {grupos.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
 
-      <p className="text-xs text-gray-400 mt-3 text-center">
-        La línea punteada indica el stock mínimo configurado
-      </p>
+        {/* Centro de la dona — texto superpuesto visualmente con absolute no aplica en SVG,
+            así que mostramos el resumen al lado */}
+        <div className="flex-1 space-y-3 w-full">
+          {grupos.map(({ name, productos }) => {
+            const cfg = CONFIG[name];
+            return (
+              <div key={name}>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: cfg.color }} />
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{cfg.label}</p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {productos.map((nombre) => {
+                    const prod = alertas.find((p) => p.nombre === nombre)!;
+                    return (
+                      <span key={nombre}
+                        className={`text-xs px-2.5 py-1 rounded-lg font-medium ${cfg.bg} ${cfg.texto}`}>
+                        {nombre}
+                        <span className="ml-1.5 opacity-70">({prod.stockActual} uds)</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

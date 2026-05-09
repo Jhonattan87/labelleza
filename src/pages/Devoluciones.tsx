@@ -3,7 +3,6 @@ import Layout from "../components/Layout";
 import Modal from "../components/Modal";
 import { useDevoluciones } from "../hooks/useDevoluciones";
 import { useVentas } from "../hooks/useVentas";
-import { useProductos } from "../hooks/useProductos";
 import { DevolucionForm, ItemDevolucion, EstadoDevolucion } from "../types";
 import { Plus, Search } from "lucide-react";
 import toast from "react-hot-toast";
@@ -17,7 +16,7 @@ const badgeEstado: Record<EstadoDevolucion, string> = {
 export default function Devoluciones() {
   const { devoluciones, loading, registrarDevolucion, actualizarEstado } = useDevoluciones();
   const { ventas } = useVentas();
-  const { productos } = useProductos();
+
 
   const [modalNuevo, setModalNuevo]       = useState(false);
   const [modalDetalle, setModalDetalle]   = useState(false);

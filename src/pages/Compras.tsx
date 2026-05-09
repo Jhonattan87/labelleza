@@ -21,6 +21,7 @@ export default function Compras() {
 
   const [modalNuevo, setModalNuevo]     = useState(false);
   const [modalRecibir, setModalRecibir] = useState(false);
+  const [guardando, setGuardando]       = useState(false);
   const [ordenSel, setOrdenSel]         = useState<any>(null);
   const [busqueda, setBusqueda]         = useState("");
 
@@ -112,7 +113,9 @@ export default function Compras() {
     if (fechaEsperada) {
       (form as any).fechaEsperada = new Date(fechaEsperada);
     }
+    setGuardando(true);
     await crearOrden(form);
+    setGuardando(false);
     setModalNuevo(false);
     limpiarFormulario();
   };
@@ -141,7 +144,9 @@ export default function Compras() {
 
   const handleRecibirOrden = async () => {
     if (!ordenSel) return;
+    setGuardando(true);
     await recibirOrden(ordenSel.id, ordenSel.items);
+    setGuardando(false);
     setModalRecibir(false);
     setOrdenSel(null);
   };
@@ -461,9 +466,10 @@ export default function Compras() {
           </button>
           <button
             onClick={handleCrearOrden}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Crear orden — ${total.toLocaleString("es-CO")}
+            {guardando ? "Creando..." : `Crear orden — $${total.toLocaleString("es-CO")}`}
           </button>
         </div>
       </Modal>
@@ -522,9 +528,10 @@ export default function Compras() {
               </button>
               <button
                 onClick={handleRecibirOrden}
-                className="flex-1 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-sm font-medium transition-colors"
+                disabled={guardando}
+                className="flex-1 py-2.5 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white rounded-xl text-sm font-medium transition-colors"
               >
-                Confirmar recepción
+                {guardando ? "Confirmando..." : "Confirmar recepción"}
               </button>
             </div>
           </div>

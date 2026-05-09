@@ -10,10 +10,8 @@ import {
   query,
   orderBy,
 } from "firebase/firestore";
-import { createUserWithEmailAndPassword } from "firebase/auth";
 import { Usuario, Rol } from "../types";
 import toast from "react-hot-toast";
-import { deleteApp } from "firebase/app";
 
 
 

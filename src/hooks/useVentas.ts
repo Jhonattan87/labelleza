@@ -3,7 +3,6 @@ import { db } from "../firebase/config";
 import {
   collection,
   onSnapshot,
-  addDoc,
   updateDoc,
   doc,
   serverTimestamp,

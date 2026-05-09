@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import seedDatabase from "../firebase/seed";
+
 export default function Login() {
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
@@ -12,7 +12,7 @@ export default function Login() {
 
   useEffect(() => {
     if (usuario) navigate("/");
-  }, [usuario]);
+  }, [usuario, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,13 +79,6 @@ export default function Login() {
               {loading ? "Iniciando sesión..." : "Ingresar al sistema"}
             </button>
 
-            <button
-  type="button"
-  onClick={seedDatabase}
-  className="w-full mt-3 bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium py-2.5 rounded-xl transition-colors text-sm"
->
-  Cargar datos de prueba
-</button>
           </form>
 
           {/* Footer */}

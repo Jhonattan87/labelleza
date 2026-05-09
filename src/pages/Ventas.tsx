@@ -4,7 +4,7 @@ import Modal from "../components/Modal";
 import { useVentas } from "../hooks/useVentas";
 import { useProductos } from "../hooks/useProductos";
 import { ItemVenta, MetodoPago } from "../types";
-import { Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { Plus, Search, ShoppingCart, X } from "lucide-react";
 import toast from "react-hot-toast";
 
 const metodosPago: MetodoPago[] = [
@@ -20,6 +20,7 @@ export default function Ventas() {
 
   const [modalNuevo, setModalNuevo]     = useState(false);
   const [modalDetalle, setModalDetalle] = useState(false);
+  const [guardando, setGuardando]       = useState(false);
   const [ventaSel, setVentaSel]         = useState<any>(null);
   const [busqueda, setBusqueda]         = useState("");
   const [busquedaProd, setBusquedaProd] = useState("");
@@ -128,6 +129,7 @@ export default function Ventas() {
       toast.error("El total no puede ser cero");
       return;
     }
+    setGuardando(true);
     await registrarVenta({
       clienteNombre,
       clienteDocumento,
@@ -139,6 +141,7 @@ export default function Ventas() {
       estado:     "completada",
       notas,
     });
+    setGuardando(false);
     setModalNuevo(false);
     limpiarFormulario();
   };
@@ -469,9 +472,10 @@ export default function Ventas() {
           </button>
           <button
             onClick={handleRegistrarVenta}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Registrar venta — ${total.toLocaleString("es-CO")}
+            {guardando ? "Registrando..." : `Registrar venta — $${total.toLocaleString("es-CO")}`}
           </button>
         </div>
       </Modal>

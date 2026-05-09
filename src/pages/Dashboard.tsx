@@ -1,7 +1,10 @@
+import { useState } from "react";
 import Layout from "../components/Layout";
 import AlertaStock from "../components/AlertaStock";
 import { useProductos } from "../hooks/useProductos";
 import { useVentas } from "../hooks/useVentas";
+import { useAuth } from "../context/AuthContext";
+import seedDatabase from "../firebase/seed";
 import {
   LineChart,
   Line,
@@ -19,11 +22,28 @@ import {
   AlertTriangle,
   Package,
   DollarSign,
+  RefreshCw,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function Dashboard() {
   const { productos, alertasActivas } = useProductos();
   const { ventas, totalVentasHoy, margenHoy } = useVentas();
+  const { usuario } = useAuth();
+  const [cargandoSeed, setCargandoSeed] = useState(false);
+
+  const handleSeed = async () => {
+    if (!window.confirm("¿Eliminar todos los datos actuales y cargar datos de prueba? Esta acción no se puede deshacer.")) return;
+    setCargandoSeed(true);
+    try {
+      await seedDatabase();
+      toast.success("Datos de prueba cargados correctamente");
+    } catch {
+      toast.error("Error al cargar datos de prueba");
+    } finally {
+      setCargandoSeed(false);
+    }
+  };
 
   // Ventas de los últimos 7 días para la gráfica
   const ventasUltimos7Dias = () => {
@@ -142,11 +162,21 @@ export default function Dashboard() {
     <Layout>
       <div className="space-y-6">
         {/* Título */}
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            Resumen general del negocio
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+            <p className="text-gray-500 text-sm mt-1">Resumen general del negocio</p>
+          </div>
+          {usuario?.rol === "administrador" && (
+            <button
+              onClick={handleSeed}
+              disabled={cargandoSeed}
+              className="flex items-center gap-2 text-xs text-gray-400 hover:text-gray-600 border border-gray-200 hover:border-gray-300 px-3 py-1.5 rounded-xl transition-colors disabled:opacity-50"
+            >
+              <RefreshCw size={13} className={cargandoSeed ? "animate-spin" : ""} />
+              {cargandoSeed ? "Cargando..." : "Recargar datos de prueba"}
+            </button>
+          )}
         </div>
 
         {/* KPIs */}

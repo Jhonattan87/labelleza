@@ -28,6 +28,7 @@ export default function Proveedores() {
   const [proveedorSel, setProveedorSel] = useState<Proveedor | null>(null);
   const [busqueda, setBusqueda]         = useState("");
   const [form, setForm]                 = useState<ProveedorForm>(formInicial);
+  const [guardando, setGuardando]       = useState(false);
 
   const proveedoresFiltrados = proveedores.filter(
     (p) =>
@@ -42,14 +43,18 @@ export default function Proveedores() {
       toast.error("El nombre del proveedor es obligatorio");
       return;
     }
+    setGuardando(true);
     await agregarProveedor(form);
+    setGuardando(false);
     setModalNuevo(false);
     setForm(formInicial);
   };
 
   const handleEditar = async () => {
     if (!proveedorSel) return;
+    setGuardando(true);
     await actualizarProveedor(proveedorSel.id, form);
+    setGuardando(false);
     setModalEditar(false);
   };
 
@@ -209,15 +214,16 @@ export default function Proveedores() {
                     </div>
                   )}
                   {p.contactoEmail && (
-  <div className="flex items-center gap-2">
-    <span className="w-16 text-gray-400">Email</span>
-    
-      href={"mailto:" + p.contactoEmail}
-      className="text-pink-600 hover:underline truncate"
-      {p.contactoEmail}
-    
-  </div>
-)}
+                    <div className="flex items-center gap-2">
+                      <span className="w-16 text-gray-400">Email</span>
+                      <a
+                        href={`mailto:${p.contactoEmail}`}
+                        className="text-pink-600 hover:underline truncate"
+                      >
+                        {p.contactoEmail}
+                      </a>
+                    </div>
+                  )}
                   {p.ciudad && (
                     <div className="flex items-center gap-2">
                       <span className="w-16 text-gray-400">Ciudad</span>
@@ -248,9 +254,10 @@ export default function Proveedores() {
           </button>
           <button
             onClick={handleGuardar}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Guardar proveedor
+            {guardando ? "Guardando..." : "Guardar proveedor"}
           </button>
         </div>
       </Modal>
@@ -272,9 +279,10 @@ export default function Proveedores() {
           </button>
           <button
             onClick={handleEditar}
-            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-sm font-medium transition-colors"
+            disabled={guardando}
+            className="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            Guardar cambios
+            {guardando ? "Guardando..." : "Guardar cambios"}
           </button>
         </div>
       </Modal>
