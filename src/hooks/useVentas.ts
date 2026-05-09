@@ -10,6 +10,7 @@ import {
   query,
   orderBy,
   writeBatch,
+  increment,
 } from "firebase/firestore";
 import { Venta, VentaForm } from "../types";
 import { useAuth } from "../context/AuthContext";
@@ -61,7 +62,7 @@ export function useVentas() {
       datos.items.forEach((item) => {
         const prodRef = doc(db, "productos", item.productoId);
         batch.update(prodRef, {
-          stockActual: item.cantidad,
+          stockActual: increment(-item.cantidad),
           actualizadoEn: serverTimestamp(),
         });
       });

@@ -9,7 +9,7 @@ interface MenuItem {
   to: string;
   icon: React.ElementType;
   label: string;
-  rol?: string;
+  roles?: string[];
 }
 
 interface Props {
@@ -17,13 +17,13 @@ interface Props {
 }
 
 const menuItems: MenuItem[] = [
-  { to: "/",             icon: LayoutDashboard, label: "Dashboard",    rol: "administrador" },
+  { to: "/",             icon: LayoutDashboard, label: "Dashboard",    roles: ["administrador", "vendedor"] },
   { to: "/inventario",   icon: Package,         label: "Inventario" },
-  { to: "/ventas",       icon: ShoppingCart,    label: "Ventas" },
+  { to: "/ventas",       icon: ShoppingCart,    label: "Ventas",       roles: ["administrador", "vendedor"] },
   { to: "/devoluciones", icon: RotateCcw,       label: "Devoluciones" },
   { to: "/proveedores",  icon: Truck,           label: "Proveedores" },
-  { to: "/compras",      icon: ClipboardList,   label: "Compras" },
-  { to: "/usuarios",     icon: Users,           label: "Usuarios",    rol: "administrador" },
+  { to: "/compras",      icon: ClipboardList,   label: "Compras",      roles: ["administrador", "vendedor"] },
+  { to: "/usuarios",     icon: Users,           label: "Usuarios",     roles: ["administrador"] },
 ];
 
 export default function Sidebar({ onCerrar }: Props) {
@@ -54,7 +54,7 @@ export default function Sidebar({ onCerrar }: Props) {
       {/* Menú */}
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {menuItems
-          .filter((item) => !item.rol || item.rol === usuario?.rol)
+          .filter((item) => !item.roles || item.roles.includes(usuario?.rol ?? ""))
           .map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}

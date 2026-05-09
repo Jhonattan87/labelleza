@@ -9,6 +9,8 @@ import {
   serverTimestamp,
   query,
   orderBy,
+  getDocs,
+  where,
 } from "firebase/firestore";
 import { Producto, ProductoForm, EstadoStock } from "../types";
 import toast from "react-hot-toast";
@@ -67,6 +69,14 @@ export function useProductos() {
 
   const agregarProducto = async (datos: ProductoForm): Promise<void> => {
     try {
+      const duplicado = await getDocs(
+        query(collection(db, "productos"), where("sku", "==", datos.sku.trim()))
+      );
+      if (!duplicado.empty) {
+        toast.error(`El SKU "${datos.sku}" ya está en uso`);
+        return;
+      }
+
       await addDoc(collection(db, "productos"), {
         ...datos,
         stockActual: Number(datos.stockActual),

@@ -18,13 +18,13 @@ export default function App() {
         <Toaster position="top-right" />
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/" element={<ProtectedRoute roles={["administrador", "vendedor"]}><Dashboard /></ProtectedRoute>} />
           <Route path="/inventario" element={<ProtectedRoute><Inventario /></ProtectedRoute>} />
-          <Route path="/ventas" element={<ProtectedRoute><Ventas /></ProtectedRoute>} />
+          <Route path="/ventas" element={<ProtectedRoute roles={["administrador", "vendedor"]}><Ventas /></ProtectedRoute>} />
           <Route path="/devoluciones" element={<ProtectedRoute><Devoluciones /></ProtectedRoute>} />
           <Route path="/proveedores" element={<ProtectedRoute><Proveedores /></ProtectedRoute>} />
-          <Route path="/compras" element={<ProtectedRoute><Compras /></ProtectedRoute>} />
-          <Route path="/usuarios" element={<ProtectedRoute rol="administrador"><Usuarios /></ProtectedRoute>} />
+          <Route path="/compras" element={<ProtectedRoute roles={["administrador", "vendedor"]}><Compras /></ProtectedRoute>} />
+          <Route path="/usuarios" element={<ProtectedRoute roles={["administrador"]}><Usuarios /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>

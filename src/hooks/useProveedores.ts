@@ -9,6 +9,8 @@ import {
   serverTimestamp,
   query,
   orderBy,
+  getDocs,
+  where,
 } from "firebase/firestore";
 import { Proveedor } from "../types";
 import toast from "react-hot-toast";
@@ -34,6 +36,16 @@ export function useProveedores() {
     datos: Omit<Proveedor, "id" | "creadoEn">
   ): Promise<void> => {
     try {
+      if (datos.nit?.trim()) {
+        const duplicado = await getDocs(
+          query(collection(db, "proveedores"), where("nit", "==", datos.nit.trim()))
+        );
+        if (!duplicado.empty) {
+          toast.error(`El NIT "${datos.nit}" ya está registrado`);
+          return;
+        }
+      }
+
       await addDoc(collection(db, "proveedores"), {
         ...datos,
         activo: true,

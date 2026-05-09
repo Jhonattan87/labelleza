@@ -5,14 +5,14 @@ import { Rol } from "../types";
 
 interface Props {
   children: ReactNode;
-  rol?: Rol;
+  roles?: Rol[];
 }
 
-export default function ProtectedRoute({ children, rol }: Props) {
+export default function ProtectedRoute({ children, roles }: Props) {
   const { usuario } = useAuth();
 
   if (!usuario) return <Navigate to="/login" />;
-  if (rol && usuario.rol !== rol) return <Navigate to="/" />;
+  if (roles && !roles.includes(usuario.rol)) return <Navigate to="/inventario" />;
 
   return <>{children}</>;
 }

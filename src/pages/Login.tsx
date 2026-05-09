@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
@@ -7,18 +7,20 @@ export default function Login() {
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading]   = useState(false);
-  const { login }               = useAuth();
+  const { login, usuario }      = useAuth();
   const navigate                = useNavigate();
+
+  useEffect(() => {
+    if (usuario) navigate("/");
+  }, [usuario]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/");
     } catch {
       toast.error("Correo o contraseña incorrectos");
-    } finally {
       setLoading(false);
     }
   };

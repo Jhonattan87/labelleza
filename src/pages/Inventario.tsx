@@ -1,9 +1,10 @@
 import { useState } from "react";
 import Layout from "../components/Layout";
 import Modal from "../components/Modal";
-import AlertaStock from "../components/AlertaStock";
+import GraficaStockBajo from "../components/GraficaStockBajo";
 import { useProductos } from "../hooks/useProductos";
 import { useProveedores } from "../hooks/useProveedores";
+import { useAuth } from "../context/AuthContext";
 import { ProductoForm, EstadoStock } from "../types";
 import { Plus, Search, Pencil, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
@@ -34,6 +35,8 @@ const productoInicial: ProductoForm = {
 export default function Inventario() {
   const { productos, loading, alertasActivas, agregarProducto, actualizarProducto, actualizarStockMinimo } = useProductos();
   const { proveedores } = useProveedores();
+  const { usuario } = useAuth();
+  const soloLectura = usuario?.rol === "vendedor";
 
   const [busqueda, setBusqueda]           = useState("");
   const [modalNuevo, setModalNuevo]       = useState(false);
@@ -118,17 +121,19 @@ export default function Inventario() {
               {productos.filter((p) => p.activo).length} productos registrados
             </p>
           </div>
-          <button
-            onClick={() => setModalNuevo(true)}
-            className="flex items-center gap-2 bg-pink-500 hover:bg-pink-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors"
-          >
-            <Plus size={18} />
-            Nuevo producto
-          </button>
+          {!soloLectura && (
+            <button
+              onClick={() => setModalNuevo(true)}
+              className="flex items-center gap-2 bg-pink-500 hover:bg-pink-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors"
+            >
+              <Plus size={18} />
+              Nuevo producto
+            </button>
+          )}
         </div>
 
-        {/* Alertas */}
-        <AlertaStock alertas={alertasActivas} />
+        {/* Gráfica stock bajo */}
+        <GraficaStockBajo alertas={alertasActivas} />
 
         {/* Filtros */}
         <div className="flex flex-col sm:flex-row gap-3">
@@ -227,22 +232,24 @@ export default function Inventario() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => abrirEditar(p)}
-                          className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Editar producto"
-                        >
-                          <Pencil size={14} className="text-gray-500" />
-                        </button>
-                        <button
-                          onClick={() => abrirStock(p)}
-                          className="p-1.5 hover:bg-amber-50 rounded-lg transition-colors"
-                          title="Configurar alertas de stock"
-                        >
-                          <AlertTriangle size={14} className="text-amber-500" />
-                        </button>
-                      </div>
+                      {!soloLectura && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => abrirEditar(p)}
+                            className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+                            title="Editar producto"
+                          >
+                            <Pencil size={14} className="text-gray-500" />
+                          </button>
+                          <button
+                            onClick={() => abrirStock(p)}
+                            className="p-1.5 hover:bg-amber-50 rounded-lg transition-colors"
+                            title="Configurar alertas de stock"
+                          >
+                            <AlertTriangle size={14} className="text-amber-500" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
