@@ -1,4 +1,4 @@
-import { db, auth } from "./config";
+import { db } from "./config";
 import {
   collection,
   addDoc,
@@ -7,7 +7,6 @@ import {
   doc,
   serverTimestamp,
 } from "firebase/firestore";
-import { createUserWithEmailAndPassword } from "firebase/auth";
 
 async function limpiarColeccion(nombre: string) {
   const snap = await getDocs(collection(db, nombre));
@@ -38,11 +37,16 @@ const seedDatabase = async () => {
 
     for (const u of usuarios) {
       try {
-        const cred = await createUserWithEmailAndPassword(auth, u.email, u.password);
+        const { initializeApp, deleteApp } = await import("firebase/app");
+        const { getAuth, createUserWithEmailAndPassword } = await import("firebase/auth");
+        const appTemp = initializeApp(db.app.options, "seed_" + Date.now());
+        const authTemp = getAuth(appTemp);
+        const cred = await createUserWithEmailAndPassword(authTemp, u.email, u.password);
         await addDoc(collection(db, "usuarios"), {
           uid: cred.user.uid, nombre: u.nombre, email: u.email,
           rol: u.rol, activo: true, creadoEn: serverTimestamp(),
         });
+        await deleteApp(appTemp);
         console.log("✅ Usuario creado:", u.email);
       } catch {
         console.log("⚠️ Usuario ya existe en Auth:", u.email);
