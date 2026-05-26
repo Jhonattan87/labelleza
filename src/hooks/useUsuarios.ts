@@ -38,22 +38,34 @@ const crearUsuario = async (
   password: string,
   rol: Rol
 ): Promise<void> => {
+  const { initializeApp, deleteApp } = await import("firebase/app");
+  const {
+    getAuth,
+    createUserWithEmailAndPassword: createUser,
+  } = await import("firebase/auth");
+
+  // App temporal para no cerrar sesión del admin
+  const appTemporal = initializeApp(
+    auth.app.options,
+    "appTemporal_" + Date.now()
+  );
+  const authTemporal = getAuth(appTemporal);
+  let credencial: any = null;
+
   try {
-    const { initializeApp, deleteApp } = await import("firebase/app");
-    const {
-      getAuth,
-      createUserWithEmailAndPassword: createUser,
-    } = await import("firebase/auth");
+    credencial = await createUser(authTemporal, email, password);
+  } catch (authError: any) {
+    await deleteApp(appTemporal);
+    if (authError.code === "auth/email-already-in-use") {
+      toast.error("Este correo ya está registrado en el sistema");
+    } else {
+      toast.error("Error al crear el usuario");
+      console.error(authError);
+    }
+    return;
+  }
 
-    // App temporal para no cerrar sesión del admin
-    const appTemporal = initializeApp(
-      auth.app.options,
-      "appTemporal_" + Date.now()
-    );
-    const authTemporal = getAuth(appTemporal);
-
-    const credencial = await createUser(authTemporal, email, password);
-
+  try {
     await setDoc(doc(db, "usuarios", credencial.user.uid), {
       nombre,
       email,
@@ -61,18 +73,17 @@ const crearUsuario = async (
       activo:   true,
       creadoEn: serverTimestamp(),
     });
-
-    // Elimina la app temporal
     await deleteApp(appTemporal);
-
     toast.success("Usuario creado correctamente");
-  } catch (error: any) {
-    if (error.code === "auth/email-already-in-use") {
-      toast.error("Este correo ya está registrado");
-    } else {
-      toast.error("Error al crear el usuario");
-    }
-    console.error(error);
+  } catch (firestoreError: any) {
+    // Rollback: si Firestore falla, eliminar el usuario de Auth
+    // para evitar cuentas huérfanas sin perfil en la app
+    try {
+      await credencial.user.delete();
+    } catch (_) {}
+    await deleteApp(appTemporal);
+    toast.error("Error al guardar el perfil del usuario. Intenta de nuevo");
+    console.error(firestoreError);
   }
 };
 
